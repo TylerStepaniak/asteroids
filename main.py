@@ -5,6 +5,7 @@ from circleshape import CircleShape
 from player import Player
 
 
+
 def main():
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
     print(f"Screen width: {SCREEN_WIDTH}")
@@ -18,8 +19,15 @@ def main():
     # delta time
     clock = pygame.time.Clock()
     dt = 0.0
+
+
+    # Create sprite groups for updatable and drawable objects
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+
     
     # instantiate player
+    Player.containers = (updatable, drawable)  # Set the container for the Player class
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
 
 
@@ -35,8 +43,9 @@ def main():
         screen.fill("black")
         
 
-        player.draw(screen)
-
+        updatable.update(dt)
+        for obj in drawable:
+            obj.draw(screen)
 
         pygame.display.flip()
 

@@ -1,9 +1,12 @@
 import pygame
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT, PLAYER_RADIUS, LINE_WIDTH
-from logger import log_state
+from logger import log_state, log_event
 from circleshape import CircleShape
 from player import Player
-
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
+import sys
+from shot import Shot
 
 
 def main():
@@ -24,13 +27,20 @@ def main():
     # Create sprite groups for updatable and drawable objects
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
-
+    asteroids = pygame.sprite.Group()
+    shots = pygame.sprite.Group()
     
     # instantiate player
     Player.containers = (updatable, drawable)  # Set the container for the Player class
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
 
+    # instantiate asteroids
+    Asteroid.containers = (updatable, drawable, asteroids)  # Set the container for the Asteroid class
+    AsteroidField.containers = (updatable,)  # Set the container for the AsteroidField class
+    AsteroidField()  # Create an instance of AsteroidField to start spawning asteroids
 
+    # instantiate shots
+    Shot.containers = (updatable, drawable, shots)
 
     # Game Loop
     running = True
@@ -39,7 +49,7 @@ def main():
         log_state()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                return
+                running = False
         screen.fill("black")
         
 
@@ -49,10 +59,21 @@ def main():
 
         pygame.display.flip()
 
+        # Check for collisions between the player and asteroids
+        for asteroid in asteroids:
+            if player.collides_with(asteroid):
+                log_event("player_hit")
+                print("Game over!")
+                running = False  # End the game loop on collision
+                sys.exit()  # Exit the program
 
-
-
-
+        for shot in shots:
+            for asteroid in asteroids:
+                if shot.collides_with(asteroid):
+                    log_event("asteroid_shot")
+                    asteroid.split()
+                    shot.kill()  # Remove the shot from all groups
+                    break 
 
 
 if __name__ == "__main__":
